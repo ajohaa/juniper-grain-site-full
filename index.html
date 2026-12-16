@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu | Juniper & Grain</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header>
+    <img src="img/logo.png" alt="Juniper & Grain logo" class="logo">
+    <h1>Our Menu</h1>
+  </header>
+
+  <main>
+    <!-- Your script builds one button per category in here. -->
+    <nav id="filters"></nav>
+
+    <!-- Loading and error messages go here. -->
+    <p id="status"></p>
+
+    <!-- Your script builds the category headings and item cards in here. -->
+    <section id="menu"></section>
+
+    <!-- Reviews: the form SENDS with POST, the list ASKS with GET -->
+    <section id="reviews-section" class="reviews-wrap" aria-labelledby="reviews-title">
+      <h2 id="reviews-title">What people are saying</h2>
+
+      <div class="reviews-layout">
+        <div class="panel" aria-labelledby="form-title">
+          <h3 id="form-title">Leave a review</h3>
+
+          <form id="review-form" novalidate>
+            <label for="name">Your name</label>
+            <input type="text" id="name" maxlength="40" autocomplete="given-name">
+
+            <label for="rating">Rating</label>
+            <select id="rating">
+              <option value="">Choose…</option>
+              <option value="5">★★★★★  5, Loved it</option>
+              <option value="4">★★★★  4, Really good</option>
+              <option value="3">★★★  3, It was OK</option>
+              <option value="2">★★  2, Not great</option>
+              <option value="1">★  1, Didn't like it</option>
+            </select>
+
+            <label for="comment">Your review</label>
+            <textarea id="comment" rows="4" maxlength="300"></textarea>
+
+            <button type="submit" id="submit-button">Post review</button>
+          </form>
+
+          <p id="message" class="message" role="status"></p>
+        </div>
+
+        <div class="panel">
+          <p id="summary" class="summary"></p>
+          <div id="reviews" class="reviews"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
