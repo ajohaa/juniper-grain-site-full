@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reviews | Juniper &amp; Grain</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header compact-header">
+    <a href="index.html" aria-label="Juniper &amp; Grain home"><img src="img/logo.png" alt="Juniper &amp; Grain logo" class="logo"></a>
+    <h1>Reviews</h1>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">About</a><a href="menu.html">Menu</a><a class="current" aria-current="page" href="reviews.html">Reviews</a>
+    </nav>
+  </header>
+  <main class="reviews-page">
+    <section id="reviews-section" class="reviews-wrap" aria-labelledby="reviews-title">
+      <h2 id="reviews-title">What people are saying</h2>
+      <div class="reviews-layout">
+        <div class="panel" aria-labelledby="form-title">
+          <h3 id="form-title">Leave a review</h3>
+          <form id="review-form" novalidate>
+            <label for="name">Your name</label>
+            <input type="text" id="name" maxlength="40" autocomplete="given-name">
+            <span class="rating-label" id="rating-label">Rating</span>
+            <input type="hidden" id="rating" value="">
+            <div class="rating-picker" role="radiogroup" aria-labelledby="rating-label" aria-describedby="rating-meaning">
+              <div class="rating-stars">
+                <button type="button" class="rating-star" role="radio" aria-checked="false" aria-label="1 star: Didn't like it" data-rating="1">&#9733;</button>
+                <button type="button" class="rating-star" role="radio" aria-checked="false" aria-label="2 stars: Not great" data-rating="2">&#9733;</button>
+                <button type="button" class="rating-star" role="radio" aria-checked="false" aria-label="3 stars: It was OK" data-rating="3">&#9733;</button>
+                <button type="button" class="rating-star" role="radio" aria-checked="false" aria-label="4 stars: Really good" data-rating="4">&#9733;</button>
+                <button type="button" class="rating-star" role="radio" aria-checked="false" aria-label="5 stars: Loved it" data-rating="5">&#9733;</button>
+              </div>
+              <p id="rating-meaning" class="rating-meaning" aria-live="polite">Choose a star to rate your visit.</p>
+            </div>
+            <label for="comment">Your review</label>
+            <textarea id="comment" rows="4" maxlength="300"></textarea>
+            <button type="submit" id="submit-button">Post review</button>
+          </form>
+          <p id="message" class="message" role="status"></p>
+        </div>
+        <div class="panel">
+          <p id="summary" class="summary"></p>
+          <div id="reviews" class="reviews" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <section class="footer-brand" aria-labelledby="footer-brand-title">
+        <p class="footer-kicker">A neighborhood café</p>
+        <h2 id="footer-brand-title">Juniper &amp; Grain</h2>
+        <p>Good coffee, warm bread, and a little room to slow down. Made for good mornings—and the people who make them.</p>
+      </section>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <h3>Come on in</h3>
+        <a href="index.html">Our story</a>
+        <a href="menu.html">The menu</a>
+        <a href="reviews.html">Guest notes</a>
+        <p class="footer-address">18 Fern Hollow Lane<br>Maplewood, MA 01942</p>
+        <a href="mailto:hello@juniperandgrain.example">hello@juniperandgrain.example</a>
+      </nav>
+      <section class="footer-hours" aria-labelledby="footer-hours-title">
+        <h3 id="footer-hours-title">Hours</h3>
+        <dl>
+          <div><dt>Monday–Friday</dt><dd>7:00 am–4:00 pm</dd></div>
+          <div><dt>Saturday</dt><dd>8:00 am–3:00 pm</dd></div>
+          <div><dt>Sunday</dt><dd>8:00 am–2:00 pm</dd></div>
+        </dl>
+        <p class="footer-hours-note">Fresh from the oven every morning.</p>
+      </section>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Juniper &amp; Grain</span><span>Made for good mornings <span aria-hidden="true">✦</span></span></div>
+  </footer>
+</body>
+</html>

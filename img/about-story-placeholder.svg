@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 675" role="img" aria-labelledby="title desc">
+  <title id="title">Café story photo placeholder</title><desc id="desc">A warm, illustrated placeholder labeled replace with a team or interior photo.</desc>
+  <rect width="900" height="675" fill="#d8dfd2"/><rect x="70" y="65" width="760" height="545" rx="28" fill="#f7f2e9" stroke="#3f5a46" stroke-width="8"/>
+  <path d="M130 420h640v150H130z" fill="#c8693f" opacity=".78"/><circle cx="350" cy="280" r="75" fill="#3f5a46"/><circle cx="550" cy="280" r="75" fill="#c8693f"/>
+  <text x="450" y="645" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#2b211c">Replace with team or café photo</text>
+</svg>

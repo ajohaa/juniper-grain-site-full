@@ -2,8 +2,10 @@
 // Juniper & Grain: Menu + Reviews
 // =============================================================
 
-const API =
+const MENU_API =
   'https://script.google.com/macros/s/AKfycbwXROpVONbwGyXE_9OggCYznSzMSWdmvajZ4JmQVQFq8ysqLrsloKBpvd4NBo6dZESyzA/exec'
+const REVIEWS_API =
+  'https://script.google.com/macros/s/AKfycbyBbTzYt1TePN4BQikqf7WM-STDxyrcRnBzY0hRthZKxX26HBwlnfQoBdJgL9tUHt8y/exec'
 
 // ---- Menu elements ----
 const statusMessage = document.getElementById('status')
@@ -16,6 +18,66 @@ const submitButton = document.getElementById('submit-button')
 const reviewMessage = document.getElementById('message')
 const reviewsBox = document.getElementById('reviews')
 const reviewSummary = document.getElementById('summary')
+const ratingPicker = document.querySelector('.rating-picker')
+const ratingInput = document.getElementById('rating')
+
+const ratingMeanings = {
+  1: "Didn't like it",
+  2: 'Not great',
+  3: 'It was OK',
+  4: 'Really good',
+  5: 'Loved it'
+}
+
+function selectRating (value) {
+  if (!ratingPicker || !ratingInput) return
+  const rating = Number(value)
+  ratingInput.value = String(rating)
+  ratingPicker.style.setProperty('--rating-position', ((rating - 0.5) * 20) + '%')
+  ratingPicker.querySelectorAll('.rating-star').forEach(function (star) {
+    const starRating = Number(star.dataset.rating)
+    const selected = starRating === rating
+    star.classList.toggle('is-lit', starRating <= rating)
+    star.classList.toggle('is-selected', selected)
+    star.setAttribute('aria-checked', String(selected))
+  })
+  const meaning = ratingPicker.querySelector('#rating-meaning')
+  meaning.textContent = ratingMeanings[rating]
+  meaning.classList.remove('is-animating')
+  void meaning.offsetWidth
+  meaning.classList.add('is-animating')
+}
+
+function resetRating () {
+  if (!ratingPicker || !ratingInput) return
+  ratingInput.value = ''
+  ratingPicker.style.setProperty('--rating-position', '50%')
+  ratingPicker.querySelectorAll('.rating-star').forEach(function (star) {
+    star.classList.remove('is-lit', 'is-selected')
+    star.setAttribute('aria-checked', 'false')
+  })
+  const meaning = ratingPicker.querySelector('#rating-meaning')
+  meaning.textContent = 'Choose a star to rate your visit.'
+  meaning.classList.remove('is-animating')
+}
+
+if (ratingPicker) {
+  ratingPicker.querySelectorAll('.rating-star').forEach(function (star) {
+    star.addEventListener('click', function () {
+      selectRating(star.dataset.rating)
+    })
+    star.addEventListener('keydown', function (event) {
+      const current = Number(star.dataset.rating)
+      let next = current
+      if (event.key === 'ArrowRight' || event.key === 'ArrowUp') next = Math.min(5, current + 1)
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') next = Math.max(1, current - 1)
+      else return
+      event.preventDefault()
+      selectRating(next)
+      ratingPicker.querySelector('[data-rating="' + next + '"]').focus()
+    })
+  })
+}
 
 let allItems = []
 
@@ -24,13 +86,29 @@ let allItems = []
 // =============================================================
 
 async function loadMenu () {
-  const response = await fetch(API)
+  const response = await fetch(MENU_API)
 
   if (!response.ok) {
     throw new Error('HTTP ' + response.status)
   }
 
-  return await response.json()
+  const items = await response.json()
+  if (!Array.isArray(items) || items.some(function (item) {
+    return !item || typeof item.category !== 'string' ||
+      typeof item.name !== 'string' || typeof item.description !== 'string' ||
+      !Number.isFinite(Number(item.price))
+  })) {
+    throw new Error('The menu endpoint did not return menu items. Check the Apps Script deployment.')
+  }
+  return items.map(function (item) {
+    return {
+      ...item,
+      price: Number(item.price),
+      tags: Array.isArray(item.tags) ? item.tags : [],
+      popular: item.popular === true || item.popular === 'TRUE',
+      soldOut: item.soldOut === true || item.soldOut === 'TRUE'
+    }
+  })
 }
 
 async function startMenu () {
@@ -44,7 +122,7 @@ async function startMenu () {
   } catch (error) {
     statusMessage.textContent =
       "Sorry, the menu didn't load. Please call us at (732) 555-0187."
-    console.log(error)
+    console.error('Menu load failed:', error)
   }
 }
 
@@ -157,11 +235,18 @@ function showMessage (text, type) {
 // GET the reviews. "?type=reviews" tells Code.gs to send the
 // Reviews tab instead of the Menu tab.
 async function loadReviews () {
-  const response = await fetch(API + '?type=reviews')
+  const response = await fetch(REVIEWS_API + '?type=reviews')
   if (!response.ok) {
     throw new Error('HTTP ' + response.status)
   }
-  return await response.json()
+  const reviews = await response.json()
+  // Catch a misrouted response (such as menu rows) before rendering it as reviews.
+  if (!Array.isArray(reviews) || reviews.some(function (review) {
+    return !review || !('name' in review) || !('rating' in review) || !('comment' in review)
+  })) {
+    throw new Error('The reviews endpoint returned data in an unexpected format.')
+  }
+  return reviews
 }
 
 function showReviews (reviews) {
@@ -207,7 +292,7 @@ async function startReviews () {
 // POST one new review. text/plain keeps the request "simple" so the
 // browser doesn't block it with a CORS preflight that Apps Script can't answer.
 async function sendReview (review) {
-  const response = await fetch(API, {
+  const response = await fetch(REVIEWS_API, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(review)
@@ -255,6 +340,13 @@ async function postReview (event) {
 // =============================================================
 // Start everything when the page opens
 // =============================================================
-startMenu()
-startReviews()
-reviewForm.addEventListener('submit', postReview)
+if (statusMessage && menuContainer && filterContainer) {
+  startMenu()
+}
+if (reviewsBox && reviewSummary) {
+  startReviews()
+}
+if (reviewForm) {
+  reviewForm.addEventListener('submit', postReview)
+  reviewForm.addEventListener('reset', resetRating)
+}
