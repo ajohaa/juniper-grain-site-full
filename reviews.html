@@ -57,6 +57,15 @@
           <p id="message" class="message" role="status"></p>
         </div>
         <div class="panel">
+          <div class="review-sort">
+            <label for="review-sort">Sort reviews</label>
+            <select id="review-sort">
+              <option value="date-desc">Date (most recent)</option>
+              <option value="date-asc">Date (oldest)</option>
+              <option value="rating-asc">Rating (low to high)</option>
+              <option value="rating-desc">Rating (high to low)</option>
+            </select>
+          </div>
           <p id="summary" class="summary"></p>
           <div id="reviews" class="reviews" aria-live="polite"></div>
         </div>

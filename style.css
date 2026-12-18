@@ -579,6 +579,29 @@ h2::after {
   color: var(--espresso);
 }
 
+.review-sort {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+.review-sort label {
+  font-weight: 600;
+  color: var(--espresso);
+}
+.review-sort select {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid rgba(43, 33, 28, 0.25);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--espresso);
+  font: inherit;
+}
+.review-sort select:focus {
+  outline: 3px solid var(--terracotta);
+  outline-offset: 1px;
+}
+
 .reviews {
   display: grid;
   gap: 1rem;

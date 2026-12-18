@@ -18,6 +18,8 @@ const submitButton = document.getElementById('submit-button')
 const reviewMessage = document.getElementById('message')
 const reviewsBox = document.getElementById('reviews')
 const reviewSummary = document.getElementById('summary')
+const reviewSort = document.getElementById('review-sort')
+let loadedReviews = []
 const ratingPicker = document.querySelector('.rating-picker')
 const ratingInput = document.getElementById('rating')
 const howHeardSelect = document.getElementById('how-heard')
@@ -277,8 +279,29 @@ function showReviews (reviews) {
   reviewSummary.textContent =
     average + ' out of 5 | ' + reviews.length + ' reviews'
 
+  const sortOrder = reviewSort ? reviewSort.value : 'date-desc'
+  const sortedReviews = reviews.map(function (review, index) {
+    return { review, index }
+  }).sort(function (first, second) {
+    let comparison = 0
+    if (sortOrder === 'rating-asc' || sortOrder === 'rating-desc') {
+      comparison = first.review.rating - second.review.rating
+      if (sortOrder === 'rating-desc') comparison *= -1
+    } else {
+      const firstDate = Date.parse(first.review.date)
+      const secondDate = Date.parse(second.review.date)
+      if (Number.isNaN(firstDate)) return Number.isNaN(secondDate) ? first.index - second.index : 1
+      if (Number.isNaN(secondDate)) return -1
+      comparison = firstDate - secondDate
+      if (sortOrder === 'date-desc') comparison *= -1
+    }
+    return comparison || first.index - second.index
+  }).map(function (entry) {
+    return entry.review
+  })
+
   let html = ''
-  reviews.forEach(function (review) {
+  sortedReviews.forEach(function (review) {
     html += `
   <article class="review">
     <h4>${clean(review.name)} <span class="stars">${stars(review.rating)}</span></h4>
@@ -290,10 +313,11 @@ function showReviews (reviews) {
 }
 
 async function startReviews () {
+  loadedReviews = []
   reviewsBox.innerHTML = '<p>Loading reviews...</p>'
   try {
-    const reviews = await loadReviews()
-    showReviews(reviews)
+    loadedReviews = await loadReviews()
+    showReviews(loadedReviews)
   } catch (error) {
     console.log(error)
     reviewsBox.innerHTML =
@@ -361,6 +385,11 @@ if (statusMessage && menuContainer && filterContainer) {
 }
 if (reviewsBox && reviewSummary) {
   startReviews()
+}
+if (reviewSort) {
+  reviewSort.addEventListener('change', function () {
+    showReviews(loadedReviews)
+  })
 }
 if (reviewForm) {
   reviewForm.addEventListener('submit', postReview)
