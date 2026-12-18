@@ -472,6 +472,8 @@ h2::after {
   margin-top: 0.5rem;
   color: var(--espresso);
 }
+.other-heard-field { display: grid; gap: 0.35rem; }
+.other-heard-field[hidden] { display: none; }
 .rating-picker {
   --rating-position: 50%;
   position: relative;
@@ -498,9 +500,8 @@ h2::after {
   transition: color 180ms ease, transform 180ms ease;
 }
 .rating-star:hover { transform: scale(1.16); }
-.rating-star:active { transform: scale(1.28); }
+.rating-star:active { transform: scale(1); }
 .rating-star.is-lit { color: var(--terracotta); }
-.rating-star.is-selected { animation: star-pop 280ms ease-out; }
 .rating-meaning {
   position: absolute;
   top: 2.9rem;
@@ -521,12 +522,10 @@ h2::after {
   position: absolute;
   left: 50%;
   top: -0.35rem;
+  transform: translateX(-50%);
   border: 0.4rem solid transparent;
   border-bottom-color: #f0e4d5;
   border-top: 0;
-}
-@keyframes star-pop {
-  50% { transform: scale(1.22); }
 }
 .rating-meaning.is-animating { animation: meaning-pop 220ms ease-out; }
 @keyframes meaning-pop {
@@ -535,7 +534,7 @@ h2::after {
 }
 @media (prefers-reduced-motion: reduce) {
   .rating-star, .rating-meaning { transition: none; }
-  .rating-star.is-selected, .rating-meaning.is-animating { animation: none; }
+  .rating-meaning.is-animating { animation: none; }
 }
 #review-form input:focus,
 #review-form select:focus,

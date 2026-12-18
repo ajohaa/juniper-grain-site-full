@@ -36,6 +36,20 @@
               </div>
               <p id="rating-meaning" class="rating-meaning" aria-live="polite">Choose a star to rate your visit.</p>
             </div>
+            <label for="how-heard">How did you hear about us?</label>
+            <select id="how-heard" required>
+              <option value="">Choose one...</option>
+              <option value="Friend or family">Friend or family</option>
+              <option value="Word of mouth">Word of mouth</option>
+              <option value="Social media">Social media</option>
+              <option value="Online search">Online search</option>
+              <option value="Walked by">Walked by</option>
+              <option value="Other">Other</option>
+            </select>
+            <div id="other-heard-field" class="other-heard-field" hidden>
+              <label for="other-heard">What was it?</label>
+              <input type="text" id="other-heard" maxlength="80" autocomplete="off">
+            </div>
             <label for="comment">Your review</label>
             <textarea id="comment" rows="4" maxlength="300"></textarea>
             <button type="submit" id="submit-button">Post review</button>

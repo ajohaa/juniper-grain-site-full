@@ -5,7 +5,7 @@
 //   doPost                 -> adds one new row to the Reviews tab
 //
 // Sheet setup: add a tab named "Reviews" with this header row:
-//   Date | Name | Rating | Comment
+//   Date | Name | Rating | Comment | How heard
 //
 // After pasting, save, then Deploy > Manage deployments > edit (pencil)
 // > Version: New version > Deploy. The /exec address stays the same.
@@ -69,7 +69,8 @@ function getReviews() {
       date: rows[r][0],
       name: rows[r][1],
       rating: Number(rows[r][2]),
-      comment: rows[r][3]
+      comment: rows[r][3],
+      howHeard: rows[r][4] || ""
     });
   }
 
@@ -89,13 +90,21 @@ function doPost(e) {
   }
 
   const sheet = SpreadsheetApp.getActive().getSheetByName("Reviews");
+  const howHeard = String(review.howHeard || "").trim();
+  if (!howHeard) {
+    return sendJSON({ result: "error", message: "How did you hear about us? is required." });
+  }
+  if (sheet.getRange(1, 5).getValue() === "") {
+    sheet.getRange(1, 5).setValue("How heard");
+  }
 
-  // One new row: Date | Name | Rating | Comment
+  // One new row: Date | Name | Rating | Comment | How heard
   sheet.appendRow([
     new Date(),
     String(review.name).slice(0, 40),
     rating,
-    String(review.comment).slice(0, 300)
+    String(review.comment).slice(0, 300),
+    howHeard.slice(0, 80)
   ]);
 
   return sendJSON({ result: "success" });

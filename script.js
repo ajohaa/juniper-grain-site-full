@@ -5,7 +5,7 @@
 const MENU_API =
   'https://script.google.com/macros/s/AKfycbwXROpVONbwGyXE_9OggCYznSzMSWdmvajZ4JmQVQFq8ysqLrsloKBpvd4NBo6dZESyzA/exec'
 const REVIEWS_API =
-  'https://script.google.com/macros/s/AKfycbyBbTzYt1TePN4BQikqf7WM-STDxyrcRnBzY0hRthZKxX26HBwlnfQoBdJgL9tUHt8y/exec'
+  'https://script.google.com/macros/s/AKfycbzedOs63-zFCC-eED_FbozJoXQ-PFBDcYdy86-i9rpN49flOTLQIJY8kvvTH9MOPCVH/exec'
 
 // ---- Menu elements ----
 const statusMessage = document.getElementById('status')
@@ -20,6 +20,18 @@ const reviewsBox = document.getElementById('reviews')
 const reviewSummary = document.getElementById('summary')
 const ratingPicker = document.querySelector('.rating-picker')
 const ratingInput = document.getElementById('rating')
+const howHeardSelect = document.getElementById('how-heard')
+const otherHeardField = document.getElementById('other-heard-field')
+const otherHeardInput = document.getElementById('other-heard')
+
+if (howHeardSelect && otherHeardField && otherHeardInput) {
+  howHeardSelect.addEventListener('change', function () {
+    const showOther = howHeardSelect.value === 'Other'
+    otherHeardField.hidden = !showOther
+    otherHeardInput.required = showOther
+    if (!showOther) otherHeardInput.value = ''
+  })
+}
 
 const ratingMeanings = {
   1: "Didn't like it",
@@ -311,9 +323,13 @@ async function postReview (event) {
   const name = document.getElementById('name').value.trim()
   const rating = Number(document.getElementById('rating').value)
   const comment = document.getElementById('comment').value.trim()
+  const heardChoice = howHeardSelect ? howHeardSelect.value : ''
+  const howHeard = heardChoice === 'Other'
+    ? (otherHeardInput ? otherHeardInput.value.trim() : '')
+    : heardChoice
 
-  if (!name || !rating || rating < 1 || rating > 5 || !comment) {
-    showMessage('Please enter a name, a 1-5 star rating, and a comment.', 'error')
+  if (!name || !rating || rating < 1 || rating > 5 || !comment || !howHeard) {
+    showMessage('Please enter your name, rating, how you heard about us, and a review.', 'error')
     return
   }
 
@@ -321,7 +337,7 @@ async function postReview (event) {
   showMessage('Posting review...', 'success')
 
   try {
-    const result = await sendReview({ name, rating, comment })
+    const result = await sendReview({ name, rating, comment, howHeard })
     if (result.result !== 'success') {
       throw new Error(result.message || 'Could not post review.')
     }
@@ -349,4 +365,8 @@ if (reviewsBox && reviewSummary) {
 if (reviewForm) {
   reviewForm.addEventListener('submit', postReview)
   reviewForm.addEventListener('reset', resetRating)
+  reviewForm.addEventListener('reset', function () {
+    if (otherHeardField) otherHeardField.hidden = true
+    if (otherHeardInput) otherHeardInput.required = false
+  })
 }
